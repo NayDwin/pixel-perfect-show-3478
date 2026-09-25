@@ -56,7 +56,7 @@ export function AppSidebar({ onCompose }: { onCompose: () => void }) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const [active, setActive] = useState("Dashboard");
-  const [workspace, setWorkspace] = useState(workspaces[0].name);
+  const [workspace, setWorkspace] = useState(workspaces[0]!.name);
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">

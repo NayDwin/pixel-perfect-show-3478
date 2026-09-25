@@ -78,7 +78,7 @@ const build = (points: number, start: number, step: number, labelFor: (i: number
   }));
 
 export const growthData: Record<Range, { label: string; subscribers: number }[]> = {
-  "7D": build(7, 14490, 48, (i) => ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"][i]),
+  "7D": build(7, 14490, 48, (i) => ["Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"][i] ?? ""),
   "30D": build(30, 13210, 55, (i) => `Day ${i + 1}`),
   "90D": build(90, 9840, 56, (i) => `D${i + 1}`),
 };

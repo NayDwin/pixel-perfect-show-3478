@@ -7,7 +7,7 @@ import { growthData, type Range } from "@/lib/mock-data";
 export function GrowthChart() {
   const [range, setRange] = useState<Range>("30D");
   const data = growthData[range];
-  const net = data[data.length - 1].subscribers - data[0].subscribers;
+  const net = (data[data.length - 1]?.subscribers ?? 0) - (data[0]?.subscribers ?? 0);
 
   return (
     <section className="surface-card p-4 sm:p-5">

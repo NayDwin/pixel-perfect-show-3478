@@ -15,7 +15,7 @@ export function MetricCards() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {metrics.map((m) => {
-        const Icon = icons[m.key];
+        const Icon = icons[m.key] ?? Users;
         const Arrow = m.positive ? ArrowUpRight : ArrowDownRight;
         return (
           <div
