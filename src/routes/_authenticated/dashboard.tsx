@@ -12,6 +12,7 @@ import { MetricCards } from "@/components/dashboard/metric-cards";
 import { GrowthChart } from "@/components/dashboard/growth-chart";
 import { BroadcastsTable } from "@/components/dashboard/broadcasts-table";
 import { ComposerDrawer } from "@/components/dashboard/composer-drawer";
+import { useCurrentUser } from "@/hooks/use-current-user";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -37,6 +38,8 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const [composerOpen, setComposerOpen] = useState(false);
+  const { profile } = useCurrentUser();
+  const name = profile?.display_name ?? "there";
 
   return (
     <TooltipProvider delayDuration={200}>
