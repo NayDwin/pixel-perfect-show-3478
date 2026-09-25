@@ -13,7 +13,7 @@ import { GrowthChart } from "@/components/dashboard/growth-chart";
 import { BroadcastsTable } from "@/components/dashboard/broadcasts-table";
 import { ComposerDrawer } from "@/components/dashboard/composer-drawer";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
       { title: "Dispatch — Newsletter dashboard for Acme Media" },
@@ -50,7 +50,7 @@ function Dashboard() {
             <main className="flex-1 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
-                  <h1 className="text-2xl font-semibold sm:text-3xl">Good morning, Alex</h1>
+                  <h1 className="text-2xl font-semibold sm:text-3xl">Good morning, {name}</h1>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Friday, September 25, 2026 · 2 posts scheduled this week
                   </p>
