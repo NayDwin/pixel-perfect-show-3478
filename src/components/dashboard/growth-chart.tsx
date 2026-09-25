@@ -54,6 +54,8 @@ export function GrowthChart() {
               tickLine={false}
               axisLine={false}
               width={56}
+              domain={["dataMin - 400", "dataMax + 300"]}
+
               tick={{ fontSize: 11, fill: "var(--color-muted-foreground)" }}
               tickFormatter={(v: number) => `${(v / 1000).toFixed(1)}k`}
             />

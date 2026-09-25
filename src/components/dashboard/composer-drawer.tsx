@@ -62,7 +62,7 @@ export function ComposerDrawer({
         <SheetTitle className="sr-only">Email composer</SheetTitle>
 
         <div className="flex h-full flex-col">
-          <div className="flex items-start gap-3 border-b border-border-strong px-4 py-3.5 sm:px-6">
+          <div className="flex items-start gap-3 border-b border-border-strong px-4 py-3.5 pr-12 sm:px-6 sm:pr-14">
             <div className="min-w-0 flex-1 space-y-1.5">
               <Input
                 value={subject}
