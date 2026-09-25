@@ -1,0 +1,181 @@
+import { useState } from "react";
+import {
+  BarChart3,
+  ChevronsUpDown,
+  Check,
+  Feather,
+  LayoutDashboard,
+  Mail,
+  Settings,
+  Users,
+  Workflow,
+  Sparkles,
+} from "lucide-react";
+import { toast } from "sonner";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const navItems = [
+  { title: "Dashboard", icon: LayoutDashboard },
+  { title: "Posts", icon: Mail },
+  { title: "Audience", icon: Users },
+  { title: "Analytics", icon: BarChart3 },
+  { title: "Automations", icon: Workflow },
+  { title: "Settings", icon: Settings },
+];
+
+const workspaces = [
+  { name: "Acme Media", readers: "14,820 readers" },
+  { name: "Tech Dispatch", readers: "3,206 readers" },
+];
+
+export function AppSidebar({ onCompose }: { onCompose: () => void }) {
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
+  const [active, setActive] = useState("Dashboard");
+  const [workspace, setWorkspace] = useState(workspaces[0]!.name);
+
+  return (
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border">
+      <SidebarHeader className="gap-3 p-3">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-sidebar-accent">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+                <Feather className="size-4" />
+              </span>
+              {!collapsed && (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">{workspace}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      Pro workspace
+                    </span>
+                  </span>
+                  <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+                </>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuLabel className="text-xs text-muted-foreground">
+              Workspaces
+            </DropdownMenuLabel>
+            {workspaces.map((w) => (
+              <DropdownMenuItem key={w.name} onClick={() => setWorkspace(w.name)}>
+                <span className="flex-1">
+                  <span className="block text-sm">{w.name}</span>
+                  <span className="block text-xs text-muted-foreground">{w.readers}</span>
+                </span>
+                {workspace === w.name && <Check className="size-4 text-brand" />}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => toast("Workspace creation is coming soon.")}>
+              <Sparkles className="size-4" /> New workspace
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        <Button
+          variant="brand"
+          onClick={onCompose}
+          className={collapsed ? "w-full px-0" : "w-full justify-start"}
+        >
+          <Feather />
+          {!collapsed && <span>Write New Post</span>}
+        </Button>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          {!collapsed && (
+            <SidebarGroupLabel className="text-[11px] font-medium uppercase tracking-wider">
+              Workspace
+            </SidebarGroupLabel>
+          )}
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {navItems.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    isActive={active === item.title}
+                    tooltip={item.title}
+                    onClick={() => {
+                      setActive(item.title);
+                      if (item.title !== "Dashboard") {
+                        toast(`${item.title} is not part of this prototype yet.`);
+                      }
+                    }}
+                  >
+                    <item.icon className="size-4" />
+                    <span>{item.title}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="p-3">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="flex w-full items-center gap-2.5 rounded-lg border border-sidebar-border p-2 text-left transition-colors hover:bg-sidebar-accent">
+              <Avatar className="size-7">
+                <AvatarFallback className="bg-brand-soft text-xs font-semibold text-brand">
+                  AR
+                </AvatarFallback>
+              </Avatar>
+              {!collapsed && (
+                <>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">Alex Rivera</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      alex@acmemedia.co
+                    </span>
+                  </span>
+                  <Badge variant="success" className="shrink-0 text-[10px]">
+                    Pro
+                  </Badge>
+                </>
+              )}
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuLabel>Alex Rivera · Pro Plan</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Account settings</DropdownMenuItem>
+            <DropdownMenuItem>Billing &amp; usage</DropdownMenuItem>
+            <DropdownMenuItem>Invite teammates</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem>Sign out</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
