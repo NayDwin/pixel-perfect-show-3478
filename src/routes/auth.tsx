@@ -57,7 +57,14 @@ function AuthPage() {
         else setSent(true);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      const msg = err instanceof Error ? err.message : "Something went wrong";
+      if (/invalid login credentials/i.test(msg)) {
+        toast.error("Email or password is wrong, or this account doesn't exist yet. New here? Use “Create account” first.");
+      } else if (/email not confirmed/i.test(msg)) {
+        toast.error("Please click the confirmation link in your email first, then sign in.");
+      } else {
+        toast.error(msg);
+      }
     } finally {
       setLoading(false);
     }
