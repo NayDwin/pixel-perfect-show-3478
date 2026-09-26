@@ -12,6 +12,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { LogOut } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser, roleLabel } from "@/hooks/use-current-user";
 
 import {
   Sidebar,
@@ -57,6 +62,18 @@ export function AppSidebar({ onCompose }: { onCompose: () => void }) {
   const collapsed = state === "collapsed";
   const [active, setActive] = useState("Dashboard");
   const [workspace, setWorkspace] = useState(workspaces[0]!.name);
+  const { profile, role } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const displayName = profile?.display_name || "User";
+  const initials = displayName.slice(0, 2).toUpperCase();
+
+  async function handleSignOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
 
   return (
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
@@ -147,32 +164,34 @@ export function AppSidebar({ onCompose }: { onCompose: () => void }) {
             <button className="flex w-full items-center gap-2.5 rounded-lg border border-sidebar-border p-2 text-left transition-colors hover:bg-sidebar-accent">
               <Avatar className="size-7">
                 <AvatarFallback className="bg-brand-soft text-xs font-semibold text-brand">
-                  AR
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               {!collapsed && (
                 <>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">Alex Rivera</span>
+                    <span className="block truncate text-sm font-medium">{displayName}</span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      alex@acmemedia.co
+                      {profile?.email}
                     </span>
                   </span>
-                  <Badge variant="success" className="shrink-0 text-[10px]">
-                    Pro
+                  <Badge variant={role === "admin" ? "brand" : "success"} className="shrink-0 text-[10px]">
+                    {role === "admin" ? "Admin" : "Ops"}
                   </Badge>
                 </>
               )}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuLabel>Alex Rivera · Pro Plan</DropdownMenuLabel>
+            <DropdownMenuLabel>
+              {displayName} · {roleLabel(role)}
+            </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>Account settings</DropdownMenuItem>
-            <DropdownMenuItem>Billing &amp; usage</DropdownMenuItem>
-            <DropdownMenuItem>Invite teammates</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Sign out</DropdownMenuItem>
+            <DropdownMenuItem onClick={handleSignOut}>
+              <LogOut className="size-4" /> Sign out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarFooter>
