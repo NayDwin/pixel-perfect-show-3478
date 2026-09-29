@@ -1,85 +1,90 @@
-import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, Plus } from "lucide-react";
-import { toast } from "sonner";
 
-import { SidebarProvider } from "@/components/ui/sidebar";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { AppSidebar } from "@/components/dashboard/app-sidebar";
-import { TopBar } from "@/components/dashboard/top-bar";
+import { AppShell, useComposer } from "@/components/dashboard/app-shell";
 import { MetricCards } from "@/components/dashboard/metric-cards";
 import { GrowthChart } from "@/components/dashboard/growth-chart";
 import { BroadcastsTable } from "@/components/dashboard/broadcasts-table";
-import { ComposerDrawer } from "@/components/dashboard/composer-drawer";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { useWorkspace } from "@/lib/workspace";
+import { useCampaigns } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dispatch — Newsletter dashboard for Acme Media" },
+      { title: "Dashboard — SIFer Mail" },
       {
         name: "description",
         content:
-          "Track subscriber growth, open rates and revenue, then write and schedule your next newsletter from one clean workspace.",
+          "Track subscriber growth and campaign performance, then write and schedule your next email from one workspace.",
       },
-      { property: "og:title", content: "Dispatch — Newsletter dashboard" },
+      { property: "og:title", content: "Dashboard — SIFer Mail" },
       {
         property: "og:description",
-        content:
-          "Subscriber growth, open rates, broadcast performance and a distraction-free email composer in one workspace.",
+        content: "Subscriber growth, campaign performance and an email composer in one workspace.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Dashboard,
+  component: () => (
+    <AppShell>
+      <Dashboard />
+    </AppShell>
+  ),
 });
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+}
+
 function Dashboard() {
-  const [composerOpen, setComposerOpen] = useState(false);
+  const openComposer = useComposer();
   const { profile } = useCurrentUser();
+  const { current, canEdit } = useWorkspace();
+  const { data: campaigns } = useCampaigns(current?.id);
   const name = profile?.display_name ?? "there";
+  const weekAhead = Date.now() + 7 * 864e5;
+  const scheduled = (campaigns ?? []).filter(
+    (c) => c.status === "scheduled" && c.scheduled_at && new Date(c.scheduled_at).getTime() < weekAhead,
+  ).length;
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
 
   return (
-    <TooltipProvider delayDuration={200}>
-      <SidebarProvider>
-        <div className="flex min-h-screen w-full bg-background">
-          <AppSidebar onCompose={() => setComposerOpen(true)} />
-
-          <div className="flex min-w-0 flex-1 flex-col">
-            <TopBar />
-
-            <main className="flex-1 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h1 className="text-2xl font-semibold sm:text-3xl">Good morning, {name}</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Friday, September 25, 2026 · 2 posts scheduled this week
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() => toast("Subscriber import opens a CSV upload flow.")}
-                  >
-                    <Download /> Import Subscribers
-                  </Button>
-                  <Button variant="brand" onClick={() => setComposerOpen(true)}>
-                    <Plus /> Create Campaign
-                  </Button>
-                </div>
-              </div>
-
-              <MetricCards />
-              <GrowthChart />
-              <BroadcastsTable onEdit={() => setComposerOpen(true)} />
-            </main>
-          </div>
-
-          <ComposerDrawer open={composerOpen} onOpenChange={setComposerOpen} />
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold sm:text-3xl">
+            {greeting()}, {name}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {today} · {scheduled} {scheduled === 1 ? "post" : "posts"} scheduled this week
+          </p>
         </div>
-      </SidebarProvider>
-    </TooltipProvider>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" asChild>
+            <Link to="/subscribers">
+              <Download /> Add Subscribers
+            </Link>
+          </Button>
+          {canEdit && (
+            <Button variant="brand" onClick={() => openComposer(null)}>
+              <Plus /> Create Campaign
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <MetricCards />
+      <GrowthChart />
+      <BroadcastsTable onEdit={(c) => openComposer(c)} />
+    </>
   );
 }

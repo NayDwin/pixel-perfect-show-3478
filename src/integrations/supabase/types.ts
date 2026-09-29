@@ -14,6 +14,233 @@ export type Database = {
   }
   public: {
     Tables: {
+      automation_steps: {
+        Row: {
+          automation_id: string
+          config: Json
+          created_at: string
+          delay_minutes: number
+          id: string
+          step_order: number
+          step_type: string
+        }
+        Insert: {
+          automation_id: string
+          config?: Json
+          created_at?: string
+          delay_minutes?: number
+          id?: string
+          step_order: number
+          step_type: string
+        }
+        Update: {
+          automation_id?: string
+          config?: Json
+          created_at?: string
+          delay_minutes?: number
+          id?: string
+          step_order?: number
+          step_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_steps_automation_id_fkey"
+            columns: ["automation_id"]
+            isOneToOne: false
+            referencedRelation: "automations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automations: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          status: string
+          trigger_type: string
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          status?: string
+          trigger_type?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          status?: string
+          trigger_type?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bulk_job_files: {
+        Row: {
+          bulk_job_id: string
+          created_at: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          original_filename: string
+          recipient_id: string | null
+          storage_path: string
+        }
+        Insert: {
+          bulk_job_id: string
+          created_at?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename: string
+          recipient_id?: string | null
+          storage_path: string
+        }
+        Update: {
+          bulk_job_id?: string
+          created_at?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string
+          recipient_id?: string | null
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_job_files_bulk_job_id_fkey"
+            columns: ["bulk_job_id"]
+            isOneToOne: false
+            referencedRelation: "bulk_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bulk_job_files_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "bulk_job_recipients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bulk_job_recipients: {
+        Row: {
+          bulk_job_id: string
+          created_at: string
+          email: string
+          error_message: string | null
+          id: string
+          personalization_data: Json
+          recipient_name: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["bulk_recipient_status"]
+        }
+        Insert: {
+          bulk_job_id: string
+          created_at?: string
+          email: string
+          error_message?: string | null
+          id?: string
+          personalization_data?: Json
+          recipient_name?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["bulk_recipient_status"]
+        }
+        Update: {
+          bulk_job_id?: string
+          created_at?: string
+          email?: string
+          error_message?: string | null
+          id?: string
+          personalization_data?: Json
+          recipient_name?: string | null
+          sent_at?: string | null
+          status?: Database["public"]["Enums"]["bulk_recipient_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_job_recipients_bulk_job_id_fkey"
+            columns: ["bulk_job_id"]
+            isOneToOne: false
+            referencedRelation: "bulk_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bulk_jobs: {
+        Row: {
+          body_template: string
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          failed_count: number
+          id: string
+          name: string
+          processed_count: number
+          started_at: string | null
+          status: Database["public"]["Enums"]["bulk_job_status"]
+          subject: string
+          success_count: number
+          total_recipients: number
+          workspace_id: string
+        }
+        Insert: {
+          body_template?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          failed_count?: number
+          id?: string
+          name: string
+          processed_count?: number
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["bulk_job_status"]
+          subject?: string
+          success_count?: number
+          total_recipients?: number
+          workspace_id: string
+        }
+        Update: {
+          body_template?: string
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          failed_count?: number
+          id?: string
+          name?: string
+          processed_count?: number
+          started_at?: string | null
+          status?: Database["public"]["Enums"]["bulk_job_status"]
+          subject?: string
+          success_count?: number
+          total_recipients?: number
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bulk_jobs_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_recipients: {
         Row: {
           bounced_at: string | null
@@ -170,6 +397,50 @@ export type Database = {
           },
         ]
       }
+      email_templates: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          subject: string
+          type: Database["public"]["Enums"]["template_type"]
+          updated_at: string
+          workspace_id: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          subject?: string
+          type?: Database["public"]["Enums"]["template_type"]
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          subject?: string
+          type?: Database["public"]["Enums"]["template_type"]
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_templates_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -235,9 +506,40 @@ export type Database = {
           },
         ]
       }
+      subscriber_tags: {
+        Row: {
+          subscriber_id: string
+          tag_id: string
+        }
+        Insert: {
+          subscriber_id: string
+          tag_id: string
+        }
+        Update: {
+          subscriber_id?: string
+          tag_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriber_tags_subscriber_id_fkey"
+            columns: ["subscriber_id"]
+            isOneToOne: false
+            referencedRelation: "subscribers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriber_tags_tag_id_fkey"
+            columns: ["tag_id"]
+            isOneToOne: false
+            referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       subscribers: {
         Row: {
           created_at: string
+          custom_fields: Json
           email: string
           first_name: string | null
           id: string
@@ -251,6 +553,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          custom_fields?: Json
           email: string
           first_name?: string | null
           id?: string
@@ -264,6 +567,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          custom_fields?: Json
           email?: string
           first_name?: string | null
           id?: string
@@ -278,6 +582,35 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "subscribers_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tags: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          workspace_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tags_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -392,6 +725,15 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "operator"
+      bulk_job_status:
+        | "draft"
+        | "queued"
+        | "processing"
+        | "completed"
+        | "completed_with_errors"
+        | "failed"
+        | "cancelled"
+      bulk_recipient_status: "pending" | "processing" | "sent" | "failed"
       campaign_status: "draft" | "scheduled" | "sending" | "sent" | "cancelled"
       email_event_type:
         | "sent"
@@ -401,6 +743,7 @@ export type Database = {
         | "bounced"
         | "unsubscribed"
       subscriber_status: "active" | "unsubscribed" | "bounced" | "suppressed"
+      template_type: "campaign" | "bulk" | "transactional"
       workspace_role: "owner" | "admin" | "editor" | "viewer"
     }
     CompositeTypes: {
@@ -530,6 +873,16 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "operator"],
+      bulk_job_status: [
+        "draft",
+        "queued",
+        "processing",
+        "completed",
+        "completed_with_errors",
+        "failed",
+        "cancelled",
+      ],
+      bulk_recipient_status: ["pending", "processing", "sent", "failed"],
       campaign_status: ["draft", "scheduled", "sending", "sent", "cancelled"],
       email_event_type: [
         "sent",
@@ -540,6 +893,7 @@ export const Constants = {
         "unsubscribed",
       ],
       subscriber_status: ["active", "unsubscribed", "bounced", "suppressed"],
+      template_type: ["campaign", "bulk", "transactional"],
       workspace_role: ["owner", "admin", "editor", "viewer"],
     },
   },
