@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
+import { useWorkspace } from "@/lib/workspace";
 import {
   BarChart3,
   ChevronsUpDown,
@@ -44,24 +45,20 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
-  { title: "Dashboard", icon: LayoutDashboard },
+  { title: "Dashboard", icon: LayoutDashboard, to: "/dashboard" as const },
   { title: "Posts", icon: Mail },
-  { title: "Audience", icon: Users },
+  { title: "Audience", icon: Users, to: "/subscribers" as const },
   { title: "Analytics", icon: BarChart3 },
   { title: "Automations", icon: Workflow },
   { title: "Settings", icon: Settings },
 ];
 
-const workspaces = [
-  { name: "Acme Media", readers: "14,820 readers" },
-  { name: "Tech Dispatch", readers: "3,206 readers" },
-];
-
 export function AppSidebar({ onCompose }: { onCompose: () => void }) {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
-  const [active, setActive] = useState("Dashboard");
-  const [workspace, setWorkspace] = useState(workspaces[0]!.name);
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { workspaces, current, setCurrentId, canEdit } = useWorkspace();
+  const workspace = current?.name ?? "…";
   const { profile, role } = useCurrentUser();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -88,8 +85,8 @@ export function AppSidebar({ onCompose }: { onCompose: () => void }) {
                 <>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold">{workspace}</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      Pro workspace
+                    <span className="block truncate text-xs capitalize text-muted-foreground">
+                      {current ? `${current.plan} · ${current.role}` : ""}
                     </span>
                   </span>
                   <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
@@ -102,29 +99,31 @@ export function AppSidebar({ onCompose }: { onCompose: () => void }) {
               Workspaces
             </DropdownMenuLabel>
             {workspaces.map((w) => (
-              <DropdownMenuItem key={w.name} onClick={() => setWorkspace(w.name)}>
+              <DropdownMenuItem key={w.id} onClick={() => setCurrentId(w.id)}>
                 <span className="flex-1">
                   <span className="block text-sm">{w.name}</span>
-                  <span className="block text-xs text-muted-foreground">{w.readers}</span>
+                  <span className="block text-xs capitalize text-muted-foreground">{w.role}</span>
                 </span>
-                {workspace === w.name && <Check className="size-4 text-brand" />}
+                {current?.id === w.id && <Check className="size-4 text-brand" />}
               </DropdownMenuItem>
             ))}
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => toast("Workspace creation is coming soon.")}>
+            <DropdownMenuItem onClick={() => toast("Creating extra workspaces is coming soon.")}>
               <Sparkles className="size-4" /> New workspace
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
 
-        <Button
-          variant="brand"
-          onClick={onCompose}
-          className={collapsed ? "w-full px-0" : "w-full justify-start"}
-        >
-          <Feather />
-          {!collapsed && <span>Write New Post</span>}
-        </Button>
+        {canEdit && (
+          <Button
+            variant="brand"
+            onClick={onCompose}
+            className={collapsed ? "w-full px-0" : "w-full justify-start"}
+          >
+            <Feather />
+            {!collapsed && <span>Write New Post</span>}
+          </Button>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
@@ -139,13 +138,11 @@ export function AppSidebar({ onCompose }: { onCompose: () => void }) {
               {navItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    isActive={active === item.title}
+                    isActive={item.to === pathname}
                     tooltip={item.title}
                     onClick={() => {
-                      setActive(item.title);
-                      if (item.title !== "Dashboard") {
-                        toast(`${item.title} is not part of this prototype yet.`);
-                      }
+                      if (item.to) navigate({ to: item.to });
+                      else toast(`${item.title} is coming soon.`);
                     }}
                   >
                     <item.icon className="size-4" />
