@@ -19,9 +19,21 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { notifications, searchItems } from "@/lib/mock-data";
+import { useNavigate } from "@tanstack/react-router";
+import { useWorkspace } from "@/lib/workspace";
+import { useSubscribers } from "@/lib/data";
+
+const notifications: { id: string; text: string; time: string }[] = [];
+const searchItems = [
+  { label: "Dashboard", to: "/dashboard" as const },
+  { label: "Subscribers", to: "/subscribers" as const },
+];
 
 export function TopBar() {
+  const navigate = useNavigate();
+  const { current } = useWorkspace();
+  const subs = useSubscribers(current?.id);
+  const activeCount = (subs.data ?? []).filter((s) => s.status === "active").length;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
