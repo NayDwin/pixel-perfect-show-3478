@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { BarChart3, Eye, Pencil } from "lucide-react";
-import { toast } from "sonner";
+import { Eye, Loader2, Pencil } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,16 +19,34 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { broadcasts, type Broadcast } from "@/lib/mock-data";
+import { useWorkspace } from "@/lib/workspace";
+import { formatDate, useCampaigns, useEngagement, type Campaign } from "@/lib/data";
 
 const statusVariant = {
-  Sent: "success",
-  Scheduled: "brand",
-  Draft: "neutral",
+  sent: "success",
+  sending: "brand",
+  scheduled: "brand",
+  draft: "neutral",
+  cancelled: "warning",
 } as const;
 
-export function BroadcastsTable({ onEdit }: { onEdit: () => void }) {
-  const [preview, setPreview] = useState<Broadcast | null>(null);
+function delivery(c: Campaign) {
+  if (c.sent_at) return formatDate(c.sent_at);
+  if (c.status === "scheduled" && c.scheduled_at) return formatDate(c.scheduled_at, true);
+  return `Edited ${formatDate(c.updated_at)}`;
+}
+
+export function BroadcastsTable({ onEdit }: { onEdit: (c: Campaign) => void }) {
+  const [preview, setPreview] = useState<Campaign | null>(null);
+  const { current, canEdit } = useWorkspace();
+  const { data, isLoading, error } = useCampaigns(current?.id);
+  const eng = useEngagement(current?.id);
+  const rows = (data ?? []).slice(0, 10);
+
+  const rate = (id: string, key: "opened" | "clicked") => {
+    const c = eng.data?.byCampaign[id];
+    return c && c.sent ? `${((c[key] / c.sent) * 100).toFixed(1)}%` : "—";
+  };
 
   return (
     <section className="surface-card overflow-hidden">
@@ -40,84 +57,79 @@ export function BroadcastsTable({ onEdit }: { onEdit: () => void }) {
             Sent, scheduled and in-progress drafts
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => toast("Showing all broadcasts soon.")}>
-          View all
-        </Button>
       </div>
 
-      <div className="overflow-x-auto">
-        <Table>
-          <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="min-w-[280px]">Campaign</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="whitespace-nowrap">Delivery</TableHead>
-              <TableHead className="text-right">Open</TableHead>
-              <TableHead className="text-right">Clicks</TableHead>
-              <TableHead className="w-[120px] text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {broadcasts.map((b) => (
-              <TableRow key={b.id} className="group transition-colors hover:bg-muted/50">
-                <TableCell className="py-3">
-                  <p className="font-medium">{b.title}</p>
-                  <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{b.subject}</p>
-                </TableCell>
-                <TableCell>
-                  <Badge variant={statusVariant[b.status]}>{b.status}</Badge>
-                </TableCell>
-                <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
-                  {b.date}
-                </TableCell>
-                <TableCell className="text-right text-sm text-numeric">
-                  {b.openRate !== null ? `${b.openRate}%` : "—"}
-                </TableCell>
-                <TableCell className="text-right text-sm text-numeric">
-                  {b.clickRate !== null ? `${b.clickRate}%` : "—"}
-                </TableCell>
-                <TableCell>
-                  <div className="flex justify-end gap-0.5 opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100">
-                    <IconAction label="Quick preview" onClick={() => setPreview(b)}>
-                      <Eye />
-                    </IconAction>
-                    <IconAction label="Edit" onClick={onEdit}>
-                      <Pencil />
-                    </IconAction>
-                    <IconAction
-                      label="Analytics"
-                      onClick={() => toast(`Opening analytics for “${b.title}”.`)}
-                    >
-                      <BarChart3 />
-                    </IconAction>
-                  </div>
-                </TableCell>
+      {isLoading ? (
+        <div className="flex items-center justify-center py-12 text-muted-foreground">
+          <Loader2 className="size-5 animate-spin" />
+        </div>
+      ) : error ? (
+        <p className="px-5 py-10 text-center text-sm text-destructive">
+          Couldn't load campaigns: {(error as Error).message}
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+          No campaigns yet. Use “Create Campaign” to write your first one.
+        </p>
+      ) : (
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="min-w-[280px]">Campaign</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="whitespace-nowrap">Delivery</TableHead>
+                <TableHead className="text-right">Open</TableHead>
+                <TableHead className="text-right">Clicks</TableHead>
+                <TableHead className="w-[120px] text-right">Actions</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {rows.map((b) => (
+                <TableRow key={b.id} className="group transition-colors hover:bg-muted/50">
+                  <TableCell className="py-3">
+                    <p className="font-medium">{b.title}</p>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
+                      {b.subject || "No subject yet"}
+                    </p>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={statusVariant[b.status]} className="capitalize">
+                      {b.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
+                    {delivery(b)}
+                  </TableCell>
+                  <TableCell className="text-right text-sm text-numeric">{rate(b.id, "opened")}</TableCell>
+                  <TableCell className="text-right text-sm text-numeric">{rate(b.id, "clicked")}</TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-0.5 opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100">
+                      <IconAction label="Quick preview" onClick={() => setPreview(b)}>
+                        <Eye />
+                      </IconAction>
+                      {canEdit && b.status !== "sent" && (
+                        <IconAction label="Edit" onClick={() => onEdit(b)}>
+                          <Pencil />
+                        </IconAction>
+                      )}
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       <Dialog open={preview !== null} onOpenChange={(o) => !o && setPreview(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>{preview?.title}</DialogTitle>
-            <DialogDescription>{preview?.subject}</DialogDescription>
+            <DialogDescription>{preview?.subject || "No subject yet"}</DialogDescription>
           </DialogHeader>
-          <div className="rounded-lg border border-border-strong bg-background p-4 text-sm leading-relaxed">
-            <p className="font-semibold">Hey reader,</p>
-            <p className="mt-2 text-muted-foreground">
-              Ad budgets moved again this quarter, and the winners were not the platforms everyone
-              expected. We pulled numbers from 42 independent publishers to see where the money
-              actually landed — plus a short teardown of the pricing page that doubled one team's
-              conversions.
-            </p>
-            <p className="mt-3 text-muted-foreground">
-              Three charts, four takeaways, and one thing we got wrong last month.
-            </p>
-            <Button variant="brand" size="sm" className="mt-4">
-              Read the full issue
-            </Button>
+          <div className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-lg border border-border-strong bg-background p-4 text-sm leading-relaxed text-muted-foreground">
+            {preview?.content || "This campaign has no content yet."}
           </div>
         </DialogContent>
       </Dialog>
