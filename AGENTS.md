@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+- Data access goes through the browser Supabase client with workspace-scoped RLS (`is_workspace_member` / `has_workspace_role`); why: membership-based isolation enforced in the database.
+- Authenticated pages wrap content in `AppShell` (WorkspaceProvider + sidebar + composer); why: one shared layout and current-workspace context.
+- Private files live in bucket `workspace-files` under `<workspace_id>/...`; why: storage policies authorize by the first folder.
