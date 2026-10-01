@@ -61,9 +61,9 @@ export function ComposerDrawer({
   async function persist(schedule: boolean) {
     let scheduled_at: string | null = null;
     if (schedule) {
-      if (!date) return toast.error("Pick a date to schedule this campaign.");
+      if (!date) { toast.error("Pick a date to schedule this campaign."); return; }
       const when = new Date(`${date}T${time || "08:00"}`);
-      if (when.getTime() < Date.now()) return toast.error("Schedule time must be in the future.");
+      if (when.getTime() < Date.now()) { toast.error("Schedule time must be in the future."); return; }
       scheduled_at = when.toISOString();
     } else if (date) {
       scheduled_at = new Date(`${date}T${time || "08:00"}`).toISOString();

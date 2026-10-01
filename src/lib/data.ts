@@ -125,7 +125,7 @@ export function useDeleteSubscriber(workspaceId: string | undefined) {
 export function useSaveCampaign(workspaceId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (c: Partial<Campaign>) => {
+    mutationFn: async (c: { [K in keyof Campaign]?: Campaign[K] | undefined }) => {
       const payload = {
         title: c.title?.trim() || c.subject?.trim() || "Untitled campaign",
         subject: c.subject ?? "",

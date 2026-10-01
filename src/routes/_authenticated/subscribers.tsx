@@ -79,7 +79,7 @@ function SubscribersPage() {
 
   async function submit() {
     if (!draft) return;
-    if (!/^\S+@\S+\.\S+$/.test(draft.email.trim())) return toast.error("Enter a valid email address.");
+    if (!/^\S+@\S+\.\S+$/.test(draft.email.trim())) { toast.error("Enter a valid email address."); return; }
     try {
       await save.mutateAsync(draft);
       toast.success(draft.id ? "Subscriber updated" : "Subscriber added");
