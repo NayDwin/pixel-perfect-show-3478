@@ -470,27 +470,33 @@ export type Database = {
       }
       segments: {
         Row: {
+          conditions: Json
           created_at: string
           description: string | null
           id: string
+          match: string
           name: string
           type: string
           updated_at: string
           workspace_id: string
         }
         Insert: {
+          conditions?: Json
           created_at?: string
           description?: string | null
           id?: string
+          match?: string
           name: string
           type?: string
           updated_at?: string
           workspace_id: string
         }
         Update: {
+          conditions?: Json
           created_at?: string
           description?: string | null
           id?: string
+          match?: string
           name?: string
           type?: string
           updated_at?: string
@@ -703,25 +709,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
-      has_workspace_role: {
-        Args: {
-          _roles: Database["public"]["Enums"]["workspace_role"][]
-          _user_id: string
-          _workspace_id: string
-        }
-        Returns: boolean
-      }
-      is_workspace_member: {
-        Args: { _user_id: string; _workspace_id: string }
-        Returns: boolean
-      }
+      [_ in never]: never
     }
     Enums: {
       app_role: "admin" | "operator"
