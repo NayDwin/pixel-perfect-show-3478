@@ -31,10 +31,12 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useWorkspace } from "@/lib/workspace";
 import {
+  customFieldEntries,
   formatDate,
   useDeleteSubscriber,
   useSaveSubscriber,
   useSubscribers,
+  useTags,
   type Subscriber,
   type SubscriberStatus,
 } from "@/lib/data";
@@ -65,15 +67,19 @@ type Draft = { id?: string; email: string; first_name: string; last_name: string
 function SubscribersPage() {
   const { current, canEdit } = useWorkspace();
   const { data, isLoading, error } = useSubscribers(current?.id);
+  const tagsQ = useTags(current?.id);
   const save = useSaveSubscriber(current?.id);
   const del = useDeleteSubscriber(current?.id);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<"all" | SubscriberStatus>("all");
+  const [tagFilter, setTagFilter] = useState<string>("all");
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const rows = (data ?? []).filter(
     (s) =>
       (filter === "all" || s.status === filter) &&
+      (tagFilter === "all" ||
+        (tagFilter === "none" ? s.tags.length === 0 : s.tags.some((t) => t.id === tagFilter))) &&
       `${s.email} ${s.first_name ?? ""} ${s.last_name ?? ""}`.toLowerCase().includes(q.toLowerCase()),
   );
 
@@ -146,6 +152,21 @@ function SubscribersPage() {
               ))}
             </SelectContent>
           </Select>
+          <Select value={tagFilter} onValueChange={setTagFilter} disabled={tagsQ.isLoading}>
+            <SelectTrigger className="w-40" aria-label="Filter by tag">
+              <SelectValue placeholder="All tags" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All tags</SelectItem>
+              <SelectItem value="none">No tags</SelectItem>
+              {(tagsQ.data ?? []).map((t) => (
+                <SelectItem key={t.id} value={t.id}>
+                  {t.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {tagsQ.error && <span className="text-xs text-destructive">Couldn't load tags</span>}
         </div>
 
         {isLoading ? (
@@ -166,13 +187,17 @@ function SubscribersPage() {
                   <TableHead>Email</TableHead>
                   <TableHead>Name</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Tags</TableHead>
+                  <TableHead>Custom fields</TableHead>
                   <TableHead>Source</TableHead>
                   <TableHead>Joined</TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {rows.map((s) => (
+                {rows.map((s) => {
+                  const fields = customFieldEntries(s);
+                  return (
                   <TableRow key={s.id}>
                     <TableCell className="font-medium">{s.email}</TableCell>
                     <TableCell className="text-muted-foreground">
@@ -182,6 +207,33 @@ function SubscribersPage() {
                       <Badge variant={variant[s.status]} className="capitalize">
                         {s.status}
                       </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {s.tags.length ? (
+                        <div className="flex max-w-[220px] flex-wrap gap-1">
+                          {s.tags.map((t) => (
+                            <Badge key={t.id} variant="soft">{t.name}</Badge>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {fields.length ? (
+                        <div className="flex max-w-[260px] flex-wrap gap-1 text-xs" title={fields.map(([k, v]) => `${k}: ${v}`).join("\n")}>
+                          {fields.slice(0, 2).map(([k, v]) => (
+                            <span key={k} className="max-w-[160px] truncate rounded border border-border px-1.5 py-0.5">
+                              <span className="text-muted-foreground">{k}:</span> {v}
+                            </span>
+                          ))}
+                          {fields.length > 2 && (
+                            <span className="rounded border border-border px-1.5 py-0.5 text-muted-foreground">+{fields.length - 2}</span>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm capitalize text-muted-foreground">{s.source}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">{formatDate(s.subscribed_at)}</TableCell>
@@ -223,7 +275,8 @@ function SubscribersPage() {
                       )}
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           </div>
