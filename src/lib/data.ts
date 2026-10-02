@@ -7,20 +7,53 @@ export type SubscriberStatus = Database["public"]["Enums"]["subscriber_status"];
 export type Campaign = Database["public"]["Tables"]["campaigns"]["Row"];
 export type Segment = Database["public"]["Tables"]["segments"]["Row"];
 
+export type Tag = { id: string; name: string };
+export type SubscriberWithTags = Subscriber & { tags: Tag[] };
+
 export function useSubscribers(workspaceId: string | undefined) {
   return useQuery({
     queryKey: ["subscribers", workspaceId],
     enabled: !!workspaceId,
-    queryFn: async () => {
+    queryFn: async (): Promise<SubscriberWithTags[]> => {
       const { data, error } = await supabase
         .from("subscribers")
-        .select("*")
+        .select("*, subscriber_tags(tags(id, name))")
         .eq("workspace_id", workspaceId!)
         .order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return (data ?? []).map(({ subscriber_tags, ...s }) => ({
+        ...(s as Subscriber),
+        tags: (subscriber_tags ?? [])
+          .map((st) => st.tags as Tag | null)
+          .filter((t): t is Tag => !!t)
+          .sort((a, b) => a.name.localeCompare(b.name)),
+      }));
     },
   });
+}
+
+export function useTags(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["tags", workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async (): Promise<Tag[]> => {
+      const { data, error } = await supabase
+        .from("tags")
+        .select("id, name")
+        .eq("workspace_id", workspaceId!)
+        .order("name");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+}
+
+export function customFieldEntries(s: Subscriber): [string, string][] {
+  const cf = s.custom_fields;
+  if (!cf || typeof cf !== "object" || Array.isArray(cf)) return [];
+  return Object.entries(cf as Record<string, unknown>)
+    .filter(([, v]) => v !== null && v !== undefined && v !== "")
+    .map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v) : String(v)]);
 }
 
 export function useCampaigns(workspaceId: string | undefined) {
