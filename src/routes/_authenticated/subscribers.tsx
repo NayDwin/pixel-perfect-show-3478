@@ -212,7 +212,7 @@ function SubscribersPage() {
                       {s.tags.length ? (
                         <div className="flex max-w-[220px] flex-wrap gap-1">
                           {s.tags.map((t) => (
-                            <Badge key={t.id} variant="soft">{t.name}</Badge>
+                            <Badge key={t.id} variant="brand">{t.name}</Badge>
                           ))}
                         </div>
                       ) : (
