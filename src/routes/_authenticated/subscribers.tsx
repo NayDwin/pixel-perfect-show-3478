@@ -74,6 +74,20 @@ function SubscribersPage() {
   const [filter, setFilter] = useState<"all" | SubscriberStatus>("all");
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [draft, setDraft] = useState<Draft | null>(null);
+  const setTags = useSetSubscriberTags(current?.id);
+  const [tagging, setTagging] = useState<SubscriberWithTags | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+
+  async function saveTags() {
+    if (!tagging) return;
+    try {
+      await setTags.mutateAsync({ subscriberId: tagging.id, current: tagging.tags.map((t) => t.id), next: picked });
+      toast.success("Tags updated");
+      setTagging(null);
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
+  }
 
   const rows = (data ?? []).filter(
     (s) =>
@@ -259,6 +273,14 @@ function SubscribersPage() {
                             >
                               Edit
                             </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setTagging(s);
+                                setPicked(s.tags.map((t) => t.id));
+                              }}
+                            >
+                              Manage tags
+                            </DropdownMenuItem>
                             {statuses
                               .filter((st) => st !== s.status)
                               .map((st) => (
@@ -328,6 +350,49 @@ function SubscribersPage() {
             </Button>
             <Button variant="brand" onClick={submit} disabled={save.isPending}>
               {save.isPending && <Loader2 className="animate-spin" />} Save
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={tagging !== null} onOpenChange={(o) => !o && setTagging(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Tags for {tagging?.email}</DialogTitle>
+          </DialogHeader>
+          {tagsQ.isLoading ? (
+            <div className="flex justify-center py-6 text-muted-foreground">
+              <Loader2 className="size-5 animate-spin" />
+            </div>
+          ) : !tagsQ.data?.length ? (
+            <p className="py-4 text-sm text-muted-foreground">
+              No tags yet.{" "}
+              <Link to="/tags" className="underline underline-offset-2">
+                Create one on the Tags page
+              </Link>
+              .
+            </p>
+          ) : (
+            <div className="max-h-72 space-y-1 overflow-y-auto">
+              {tagsQ.data.map((t) => (
+                <label key={t.id} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted">
+                  <Checkbox
+                    checked={picked.includes(t.id)}
+                    onCheckedChange={(c) =>
+                      setPicked((p) => (c ? [...new Set([...p, t.id])] : p.filter((x) => x !== t.id)))
+                    }
+                  />
+                  {t.name}
+                </label>
+              ))}
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTagging(null)}>
+              Cancel
+            </Button>
+            <Button variant="brand" onClick={saveTags} disabled={setTags.isPending || !tagsQ.data?.length}>
+              {setTags.isPending && <Loader2 className="animate-spin" />} Save
             </Button>
           </DialogFooter>
         </DialogContent>
