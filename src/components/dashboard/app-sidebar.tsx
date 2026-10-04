@@ -9,6 +9,7 @@ import {
   Mail,
   Settings,
   Users,
+  Tag,
   Workflow,
   Sparkles,
 } from "lucide-react";
@@ -48,6 +49,7 @@ const navItems = [
   { title: "Dashboard", icon: LayoutDashboard, to: "/dashboard" as const },
   { title: "Posts", icon: Mail },
   { title: "Audience", icon: Users, to: "/subscribers" as const },
+  { title: "Tags", icon: Tag, to: "/tags" as const },
   { title: "Analytics", icon: BarChart3 },
   { title: "Automations", icon: Workflow },
   { title: "Settings", icon: Settings },
