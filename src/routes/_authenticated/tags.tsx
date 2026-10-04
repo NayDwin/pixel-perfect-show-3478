@@ -104,7 +104,7 @@ function TagsPage() {
             <Search className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search tags" className="pl-8" />
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="w-full text-xs text-muted-foreground sm:w-auto">
             Assign tags from the <Link to="/subscribers" className="underline underline-offset-2">Audience</Link> page.
           </p>
         </div>
