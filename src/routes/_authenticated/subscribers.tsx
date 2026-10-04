@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, MoreHorizontal, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +38,8 @@ import {
   useSaveSubscriber,
   useSubscribers,
   useTags,
+  useSetSubscriberTags,
+  type SubscriberWithTags,
   type Subscriber,
   type SubscriberStatus,
 } from "@/lib/data";
