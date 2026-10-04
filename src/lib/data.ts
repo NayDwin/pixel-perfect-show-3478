@@ -198,3 +198,104 @@ export const formatDate = (iso: string, withTime = false) =>
     year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   });
+
+/* ---------------- Tags management ---------------- */
+
+export function useTagsWithCounts(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["tags-counts", workspaceId],
+    enabled: !!workspaceId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tags")
+        .select("id, name, created_at, subscriber_tags(count)")
+        .eq("workspace_id", workspaceId!)
+        .order("name");
+      if (error) throw error;
+      return (data ?? []).map((t) => ({
+        id: t.id,
+        name: t.name,
+        created_at: t.created_at,
+        count: (t.subscriber_tags as unknown as { count: number }[])?.[0]?.count ?? 0,
+      }));
+    },
+  });
+}
+
+function invalidateTagQueries(qc: ReturnType<typeof useQueryClient>, workspaceId: string | undefined) {
+  qc.invalidateQueries({ queryKey: ["tags", workspaceId] });
+  qc.invalidateQueries({ queryKey: ["tags-counts", workspaceId] });
+  qc.invalidateQueries({ queryKey: ["subscribers", workspaceId] });
+}
+
+export const normalizeTagName = (name: string) => name.trim().replace(/\s+/g, " ");
+
+export function useSaveTag(workspaceId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, name, existing }: { id?: string; name: string; existing: Tag[] }) => {
+      const clean = normalizeTagName(name);
+      if (!clean) throw new Error("Tag name is required.");
+      if (clean.length > 50) throw new Error("Tag name must be 50 characters or fewer.");
+      if (existing.some((t) => t.id !== id && t.name.toLowerCase() === clean.toLowerCase()))
+        throw new Error(`A tag named "${clean}" already exists.`);
+      const res = id
+        ? await supabase.from("tags").update({ name: clean }).eq("id", id).eq("workspace_id", workspaceId!).select("id")
+        : await supabase.from("tags").insert({ name: clean, workspace_id: workspaceId! }).select("id");
+      if (res.error) {
+        if (res.error.code === "23505") throw new Error(`A tag named "${clean}" already exists.`);
+        throw res.error;
+      }
+      if (!res.data?.length) throw new Error("You don't have permission to change tags in this workspace.");
+      return clean;
+    },
+    onSuccess: () => invalidateTagQueries(qc, workspaceId),
+  });
+}
+
+export function useDeleteTag(workspaceId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      // Tag links are removed by the database (ON DELETE CASCADE); subscribers are untouched.
+      const { data, error } = await supabase
+        .from("tags")
+        .delete()
+        .eq("id", id)
+        .eq("workspace_id", workspaceId!)
+        .select("id");
+      if (error) throw error;
+      if (!data?.length) throw new Error("You don't have permission to delete this tag.");
+    },
+    onSuccess: () => invalidateTagQueries(qc, workspaceId),
+  });
+}
+
+/** Sets a subscriber's tags to exactly `tagIds` (adds missing, removes unselected). */
+export function useSetSubscriberTags(workspaceId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ subscriberId, current, next }: { subscriberId: string; current: string[]; next: string[] }) => {
+      const add = next.filter((id) => !current.includes(id));
+      const remove = current.filter((id) => !next.includes(id));
+      if (add.length) {
+        const { error } = await supabase
+          .from("subscriber_tags")
+          .upsert(add.map((tag_id) => ({ subscriber_id: subscriberId, tag_id })), {
+            onConflict: "subscriber_id,tag_id",
+            ignoreDuplicates: true,
+          });
+        if (error) throw error;
+      }
+      if (remove.length) {
+        const { error } = await supabase
+          .from("subscriber_tags")
+          .delete()
+          .eq("subscriber_id", subscriberId)
+          .in("tag_id", remove);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => invalidateTagQueries(qc, workspaceId),
+  });
+}
