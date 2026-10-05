@@ -28,7 +28,7 @@ export interface ParsedCsv {
 export function parseCsvText(text: string): ParsedCsv {
   const res = Papa.parse<Record<string, string>>(text.replace(/^\uFEFF/, ""), {
     header: true,
-    skipEmptyLines: "greedy",
+    skipEmptyLines: true,
     transformHeader: (h) => h.trim(),
   });
   const headers = (res.meta.fields ?? []).filter((h) => h !== "");
