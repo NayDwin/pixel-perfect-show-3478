@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Upload } from "lucide-react";
+import { CsvImportDialog } from "@/components/audience/csv-import-dialog";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, MoreHorizontal, Plus, Search } from "lucide-react";
@@ -140,13 +142,19 @@ function SubscribersPage() {
             {data ? `${data.length} total · ${data.filter((s) => s.status === "active").length} active` : " "}
           </p>
         </div>
-        {canEdit && (
-          <Button
-            variant="brand"
-            onClick={() => setDraft({ email: "", first_name: "", last_name: "", status: "active" })}
-          >
-            <Plus /> Add Subscriber
-          </Button>
+        {canEdit && current && (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setImporting(true)}>
+              <Upload /> Import CSV
+            </Button>
+            <Button
+              variant="brand"
+              onClick={() => setDraft({ email: "", first_name: "", last_name: "", status: "active" })}
+            >
+              <Plus /> Add Subscriber
+            </Button>
+            <CsvImportDialog open={importing} onOpenChange={setImporting} workspaceId={current.id} />
+          </div>
         )}
       </div>
 
