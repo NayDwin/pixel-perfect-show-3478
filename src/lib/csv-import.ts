@@ -119,7 +119,7 @@ export function buildPlan(
   const seen = new Map<string, number>();
   const outcomes: RowOutcome[] = [];
 
-  csv.rows.forEach((raw, i) => {
+  csv.rows.forEach((raw, i): void => {
     const line = i + 2;
     const row: PlannedRow = { line, email: "", first_name: null, last_name: null, status: "active", custom_fields: {}, tags: [] };
     let statusRaw = "";
@@ -145,21 +145,21 @@ export function buildPlan(
     }
 
     const allEmpty = csv.headers.every((h) => !(raw[h] ?? "").trim());
-    if (allEmpty) return outcomes.push({ kind: "invalid", line, email: "", reason: "Empty row" });
-    if (!row.email) return outcomes.push({ kind: "invalid", line, email: "", reason: "Missing email" });
+    if (allEmpty) return void outcomes.push({ kind: "invalid", line, email: "", reason: "Empty row" });
+    if (!row.email) return void outcomes.push({ kind: "invalid", line, email: "", reason: "Missing email" });
     if (!EMAIL_RE.test(row.email) || row.email.length > 254)
-      return outcomes.push({ kind: "invalid", line, email: row.email, reason: "Invalid email format" });
+      return void outcomes.push({ kind: "invalid", line, email: row.email, reason: "Invalid email format" });
     if (statusRaw) {
       if (!(STATUSES as readonly string[]).includes(statusRaw))
-        return outcomes.push({ kind: "invalid", line, email: row.email, reason: `Unknown status "${statusRaw}"` });
+        return void outcomes.push({ kind: "invalid", line, email: row.email, reason: `Unknown status "${statusRaw}"` });
       row.status = statusRaw as Status;
     }
     if (row.tags.some((t) => t.length > 50))
-      return outcomes.push({ kind: "invalid", line, email: row.email, reason: "Tag name longer than 50 characters" });
+      return void outcomes.push({ kind: "invalid", line, email: row.email, reason: "Tag name longer than 50 characters" });
 
     const first = seen.get(row.email);
     if (first !== undefined)
-      return outcomes.push({ kind: "duplicate", line, email: row.email, reason: `Same email as row ${first} in this file` });
+      return void outcomes.push({ kind: "duplicate", line, email: row.email, reason: `Same email as row ${first} in this file` });
     seen.set(row.email, line);
 
     const ex = byEmail.get(row.email);
