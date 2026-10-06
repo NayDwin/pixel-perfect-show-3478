@@ -22,7 +22,7 @@ describe("csv import plan", () => {
 
   it("auto-maps columns", () => {
     expect(mapping["Certificate ID"]).toEqual({ kind: "custom", key: "certificate_id" });
-    expect(mapping["Email"].kind).toBe("email");
+    expect(mapping["Email"]?.kind).toBe("email");
     expect(validateMapping(mapping)).toBeNull();
   });
   it("classifies every row", () => {
