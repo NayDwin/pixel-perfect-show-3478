@@ -8,4 +8,5 @@
 - [x] SIFer Mail database + private storage foundation
 - [x] Phase 2 step 1: Subscribers page shows tags, custom fields, tag filter
 - [x] Phase 2 step 2: Tags management page + assign tags to subscribers
+- [x] Phase 2 step 3: CSV import (map, preview, confirm, results)
 - [ ] Bulk send / templates screens (next phase)
