@@ -4,6 +4,7 @@ import { AlertCircle, CheckCircle2, FileUp, Loader2, Upload } from "lucide-react
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -224,7 +225,7 @@ export function CsvImportDialog({
               if (patch) {
                 const { data, error } = await supabase
                   .from("subscribers")
-                  .update(patch)
+                  .update(patch as Database["public"]["Tables"]["subscribers"]["Update"])
                   .eq("id", existing.id)
                   .eq("workspace_id", workspaceId)
                   .select("id");
@@ -322,7 +323,7 @@ export function CsvImportDialog({
                 </TableHeader>
                 <TableBody>
                   {csv.headers.map((h) => {
-                    const t = mapping[h];
+                    const t: ColumnTarget = mapping[h] ?? { kind: "skip" };
                     return (
                       <TableRow key={h}>
                         <TableCell className="font-medium">{h}</TableCell>
