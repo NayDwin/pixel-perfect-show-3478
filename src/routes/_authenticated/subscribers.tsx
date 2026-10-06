@@ -79,6 +79,7 @@ function SubscribersPage() {
   const [filter, setFilter] = useState<"all" | SubscriberStatus>("all");
   const [tagFilter, setTagFilter] = useState<string>("all");
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [importing, setImporting] = useState(false);
   const setTags = useSetSubscriberTags(current?.id);
   const [tagging, setTagging] = useState<SubscriberWithTags | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
